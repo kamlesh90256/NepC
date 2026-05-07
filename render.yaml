@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: nepc-backend
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nepc-db
+          property: connectionString
+      - key: REDIS_URL
+        value: redis://localhost:6379
+      - key: NEXT_PUBLIC_API_BASE_URL
+        value: https://nepc-backend.onrender.com/api
+
+  - type: pserv
+    name: nepc-db
+    ipAllowList:
+      - source: 0.0.0.0/0
+        description: allow all
+    plan: free
+    postgresVersion: 15
